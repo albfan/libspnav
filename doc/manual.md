@@ -615,6 +615,8 @@ value returned by `spnav_dev_buttons`-1. Actions are one of the following:
   - `SPNAV_BNACT_SENS_DEC`: decrease sensitivity.
   - `SPNAV_BNACT_DISABLE_ROT`: disable rotation while held down.
   - `SPNAV_BNACT_DISABLE_TRANS`: disable translation while held down.
+  - `SPNAV_BNACT_DOMINANT_AXIS`: toggle dominant axis mode (see
+    `spnav_cfg_enable`).
 
 Returns: 0 on success, -1 on failure.
 
@@ -663,6 +665,50 @@ Returns: 0 on success, -1 on failure.
 Function prototype: `int spnav_cfg_get_swapyz(void)`
 
 Returns: 0 if the Y-Z axes are not swapped, 1 if they are, -1 on failure.
+
+#### spnav\_cfg\_enable
+
+Function prototype: `int spnav_cfg_enable(int opt)`
+
+Enables one of the following boolean options:
+  - `SPNAV_CFGOPT_DOMINANT_AXIS`: only one axis is let through at a time. It is
+    the strongest axis when motion starts, and it stays the dominant axis, with
+    its value passed through unchanged, until it has been still for a moment or
+    another axis becomes clearly stronger. Still means close to zero (within
+    about 16, since a device seldom comes back to exactly zero), and only motion
+    beyond that can pick the dominant axis.
+  - `SPNAV_CFGOPT_DISABLE_ROT`: ignore rotation.
+  - `SPNAV_CFGOPT_DISABLE_TRANS`: ignore translation.
+
+Enabling `SPNAV_CFGOPT_DISABLE_ROT` disables `SPNAV_CFGOPT_DISABLE_TRANS` and
+vice versa, so the device can't be left without any motion.
+
+The options persist between spacenavd restarts if they are followed by a call to
+`spnav_cfg_save`. The corresponding configuration file options are
+`dominant-axis`, `disable-rotation`, and `disable-translation`.
+
+Returns: 0 on success, -1 on failure. Versions of spacenavd that predate these
+options fail with -1, so this also tells you whether they're supported.
+
+#### spnav\_cfg\_disable
+
+Function prototype: `int spnav_cfg_disable(int opt)`
+
+Disables a boolean option. See `spnav_cfg_enable` for the list of options.
+
+Returns: 0 on success, -1 on failure.
+
+#### spnav\_cfg\_isenabled
+
+Function prototype: `int spnav_cfg_isenabled(int opt)`
+
+Queries a boolean option. See `spnav_cfg_enable` for the list of options.
+
+Programs that must also build against older versions of libspnav can test for
+the `SPNAV_HAVE_CFGOPT` macro, which `spnav.h` defines when these functions are
+available.
+
+Returns: 1 if the option is enabled, 0 if it is disabled, -1 on failure.
 
 #### spnav\_cfg\_set\_led
 

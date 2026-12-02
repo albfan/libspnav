@@ -1136,3 +1136,46 @@ int spnav_cfg_get_socket(char *buf, int bufsz)
 {
 	return request_str(REQ_GCFG_SOCKET, buf, bufsz, TIMEOUT);
 }
+
+/* the public SPNAV_CFGOPT_* values are sent as they are, so they must match the
+ * protocol CFGOPT_* values (a negative array size fails to compile otherwise)
+ */
+typedef char cfgopt_values_in_sync[
+		((int)SPNAV_CFGOPT_DOMINANT_AXIS == (int)CFGOPT_DOMINANT_AXIS &&
+		 (int)SPNAV_CFGOPT_DISABLE_ROT == (int)CFGOPT_DISABLE_ROT &&
+		 (int)SPNAV_CFGOPT_DISABLE_TRANS == (int)CFGOPT_DISABLE_TRANS &&
+		 (int)SPNAV_MAX_CFGOPT == (int)MAX_CFGOPT) ? 1 : -1];
+
+static int set_cfgopt(int opt, int val)
+{
+	struct reqresp rr = {0};
+
+	if(opt < 0 || opt >= SPNAV_MAX_CFGOPT) return -1;
+
+	rr.data[0] = opt;
+	rr.data[1] = val;
+	return request(REQ_SCFG_OPT, &rr, TIMEOUT);
+}
+
+int spnav_cfg_enable(int opt)
+{
+	return set_cfgopt(opt, 1);
+}
+
+int spnav_cfg_disable(int opt)
+{
+	return set_cfgopt(opt, 0);
+}
+
+int spnav_cfg_isenabled(int opt)
+{
+	struct reqresp rr = {0};
+
+	if(opt < 0 || opt >= SPNAV_MAX_CFGOPT) return -1;
+
+	rr.data[0] = opt;
+	if(request(REQ_GCFG_OPT, &rr, TIMEOUT) == -1) {
+		return -1;
+	}
+	return rr.data[1] ? 1 : 0;
+}

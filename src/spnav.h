@@ -303,8 +303,24 @@ enum {
 	SPNAV_BNACT_NONE,
 	SPNAV_BNACT_SENS_RESET, SPNAV_BNACT_SENS_INC, SPNAV_BNACT_SENS_DEC,
 	SPNAV_BNACT_DISABLE_ROT, SPNAV_BNACT_DISABLE_TRANS,
+	SPNAV_BNACT_DOMINANT_AXIS,
 	SPNAV_MAX_BNACT
 };
+
+/* Boolean configuration options, for spnav_cfg_enable, spnav_cfg_disable, and
+ * spnav_cfg_isenabled.
+ */
+enum {
+	SPNAV_CFGOPT_DOMINANT_AXIS,	/* only the axis that started moving gets through */
+	SPNAV_CFGOPT_DISABLE_ROT,	/* ignore rotation */
+	SPNAV_CFGOPT_DISABLE_TRANS,	/* ignore translation */
+
+	SPNAV_MAX_CFGOPT
+};
+/* defined when the boolean option functions are available, so that programs
+ * can still be built against older versions of libspnav
+ */
+#define SPNAV_HAVE_CFGOPT	1
 
 /* Reset all settings to their default values. This change will not persist
  * between spacenavd restarts, unless followed by a call to spnav_cfg_save.
@@ -381,6 +397,17 @@ int spnav_cfg_get_repeat(void);
 
 int spnav_cfg_set_socket(const char *spath);
 int spnav_cfg_get_socket(char *buf, int bufsz);
+
+/* Enable or disable a boolean option (SPNAV_CFGOPT_*). Enabling
+ * SPNAV_CFGOPT_DISABLE_ROT disables SPNAV_CFGOPT_DISABLE_TRANS and vice versa,
+ * like the equivalent button actions do. Both return 0 on success, -1 on
+ * failure, which includes a spacenavd too old to know the option.
+ * cfgfile options: dominant-axis, disable-rotation, disable-translation
+ */
+int spnav_cfg_enable(int opt);
+int spnav_cfg_disable(int opt);
+/* returns 1 if the option is enabled, 0 if it's disabled, or -1 on error */
+int spnav_cfg_isenabled(int opt);
 
 #ifdef __cplusplus
 }
